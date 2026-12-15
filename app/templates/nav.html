@@ -7,6 +7,12 @@
       <a class="nav-link" href="{{ url_for('contacts') }}">Контакти</a>
       <a class="nav-link" href="{{ url_for('users.greetings', name='John') }}">Users</a>
       <a class="nav-link" href="{{ url_for('products.list_products') }}">Товари</a>
+      <a class="nav-link" href="{{ url_for('users.profile') }}">Профіль</a>
+      {% if session.get('username') %}
+        <a class="nav-link" href="{{ url_for('users.logout') }}">Вийти ({{ session['username'] }})</a>
+      {% else %}
+        <a class="nav-link" href="{{ url_for('users.login') }}">Вхід</a>
+      {% endif %}
     </div>
   </div>
 </nav>
