@@ -41,11 +41,14 @@ def profile():
         flash("Будь ласка, увійдіть у систему для перегляду профілю!", "warning")
         return redirect(url_for("users.login"))
 
+    theme = request.cookies.get("theme", "light")
+
     return render_template(
         "profile.html",
         title="Profile",
         username=username,
-        cookies=request.cookies
+        cookies=request.cookies,
+        theme=theme
     )
 
 @user_bp.route("/logout", methods=["GET", "POST"])
@@ -114,4 +117,20 @@ def delete_all_cookies():
             deleted_count += 1
 
     flash(f"Усі користувацькі кукі ({deleted_count} шт.) видалено!", "info")
+    return resp
+
+@user_bp.route("/set_theme/<string:theme>")
+def set_theme(theme):
+    if "username" not in session:
+        flash("Спочатку увійдіть у систему!", "warning")
+        return redirect(url_for("users.login"))
+
+    if theme not in ("light", "dark"):
+        flash("Невідома кольорова схема!", "danger")
+        return redirect(url_for("users.profile"))
+
+    resp = make_response(redirect(url_for("users.profile")))
+    resp.set_cookie("theme", theme, max_age=60 * 60 * 24 * 30)
+    theme_name = "темну" if theme == "dark" else "світлу"
+    flash(f"Кольорову схему змінено на {theme_name}!", "info")
     return resp
