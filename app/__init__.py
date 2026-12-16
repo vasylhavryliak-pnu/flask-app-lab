@@ -40,6 +40,9 @@ def create_app(config_name=None):
     app.add_url_rule("/product/<int:product_id>/edit", view_func=product_views.edit_product, methods=["GET", "POST"])
     app.add_url_rule("/product/<int:product_id>/delete", view_func=product_views.delete_product, methods=["POST"])
 
+    from .posts import post_bp, models
+    app.register_blueprint(post_bp)
+
     @app.errorhandler(404)
     def not_found(e):
         return render_template("404.html"), 404
