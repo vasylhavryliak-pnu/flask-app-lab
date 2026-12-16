@@ -3,19 +3,44 @@
 {% block title %}Каталог товарів{% endblock %}
 
 {% block content %}
-<h1 class="mb-4">Каталог товарів</h1>
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Каталог товарів</h1>
+    <a href="{{ url_for('products.add_product') }}" class="btn btn-success">+ Додати товар</a>
+</div>
 
 <div class="row">
     {% for item in products %}
     <div class="col-md-4 mb-4">
         <div class="card h-100 shadow-sm">
+            {% if item.image %}
+                <img src="{{ url_for('products.static', filename=item.image) }}"
+                     class="card-img-top" alt="{{ item.name }}" style="height: 200px; object-fit: cover;">
+            {% else %}
+                <div class="bg-light text-muted d-flex align-items-center justify-content-center border-bottom"
+                     style="height: 200px;">
+                    <span>Зображення відсутнє</span>
+                </div>
+            {% endif %}
+
             <div class="card-body d-flex flex-column">
-                <h5 class="card-title">{{ item.name }}</h5>
-                <h6 class="card-subtitle mb-3 text-primary fw-bold">${{ item.price }}</h6>
+                <div class="d-flex justify-content-between align-items-start mb-1">
+                    <h5 class="card-title mb-0">{{ item.name }}</h5>
+                    <span class="badge bg-secondary">{{ item.category or 'Без категорії' }}</span>
+                </div>
+                <h6 class="card-subtitle mb-2 text-primary fw-bold">${{ "%.2f"|format(item.price) }}</h6>
+                <p class="small text-muted mb-2">В наявності: <strong>{{ item.quantity }} шт.</strong></p>
                 <p class="card-text flex-grow-1">{{ item.content }}</p>
-                <a href="{{ url_for('products.detail_product', product_id=item.id) }}" class="btn btn-outline-primary mt-2">Детальніше</a>
+
+                <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{{ item.created_at or '' }}</small>
+                    <a href="{{ url_for('products.detail_product', product_id=item.id) }}" class="btn btn-sm btn-outline-primary">Детальніше</a>
+                </div>
             </div>
         </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">Список товарів порожній. Додайте перший товар!</div>
     </div>
     {% endfor %}
 </div>

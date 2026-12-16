@@ -4,13 +4,42 @@
 
 {% block content %}
 <section class="resume-section">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="mb-0">{{ product.name }}</h1>
-        <span class="badge bg-success fs-5">${{ product.price }}</span>
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <div>
+            <h1 class="mb-1">{{ product.name }}</h1>
+            <span class="badge bg-secondary">{{ product.category or 'Без категорії' }}</span>
+        </div>
+        <span class="badge bg-success fs-5">${{ "%.2f"|format(product.price) }}</span>
     </div>
-    <p class="text-muted">ID товару: #{{ product.id }}</p>
+
+    <p class="text-muted mb-3">
+        ID товару: #{{ product.id }} |
+        Кількість: <strong>{{ product.quantity }} шт.</strong>
+        {% if product.created_at %} | Додано: {{ product.created_at }}{% endif %}
+    </p>
+
+    <div class="mb-4">
+        {% if product.image %}
+            <img src="{{ url_for('products.static', filename=product.image) }}"
+                 alt="{{ product.name }}" class="img-fluid rounded border" style="max-height: 350px;">
+        {% else %}
+            <div class="p-4 bg-light text-muted text-center rounded border" style="max-width: 400px;">
+                Зображення для цього товару не завантажено
+            </div>
+        {% endif %}
+    </div>
+
     <hr>
     <p class="lead">{{ product.content }}</p>
-    <a href="{{ url_for('products.list_products') }}" class="btn btn-secondary mt-3">← Повернутися до списку товарів</a>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <a href="{{ url_for('products.list_products') }}" class="btn btn-secondary">← Повернутися до списку</a>
+        <a href="{{ url_for('products.edit_product', product_id=product.id) }}" class="btn btn-warning">Редагувати</a>
+
+        <form method="POST" action="{{ url_for('products.delete_product', product_id=product.id) }}"
+              onsubmit="return confirm('Ви впевнені, що хочете видалити товар «{{ product.name }}»?');">
+            <button type="submit" class="btn btn-danger">Видалити</button>
+        </form>
+    </div>
 </section>
 {% endblock %}

@@ -1,0 +1,44 @@
+{
+    "products": {
+        "1": {
+            "id": 1,
+            "name": "Laptop",
+            "price": 1200.0,
+            "category": "Laptops",
+            "quantity": 5,
+            "image": null,
+            "created_at": "2026-12-16 20:11:20",
+            "content": "Потужний ноутбук з процесором Intel Core i7, 16 ГБ оперативної пам'яті та SSD на 512 ГБ."
+        },
+        "2": {
+            "id": 2,
+            "name": "Phone",
+            "price": 800.0,
+            "category": "Smartphones",
+            "quantity": 12,
+            "image": null,
+            "created_at": "2026-12-16 20:11:20",
+            "content": "Смартфон із 6.5-дюймовим OLED-дисплеєм, подвійною камерою та акумулятором на 5000 мА·год."
+        },
+        "3": {
+            "id": 3,
+            "name": "PC",
+            "price": 1800.0,
+            "category": "Desktops",
+            "quantity": 3,
+            "image": null,
+            "created_at": "2026-12-16 20:11:20",
+            "content": "Настільний комп'ютер для ігор або роботи з графікою: RTX 4070, 32 ГБ RAM, 1 ТБ SSD."
+        },
+        "4": {
+            "id": 4,
+            "name": "Навушники (Headphones)",
+            "content": "Чорні безпровідні навушники, зручні для ігор",
+            "price": 1000.0,
+            "category": "Accessories",
+            "quantity": 6,
+            "image": "uploads/2179873bc5c54ee0b838d7e82812ceb8.jpg",
+            "created_at": "2026-12-16 20:18:41"
+        }
+    }
+}
