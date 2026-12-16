@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block title %}{{ post.title }}{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">
+{% endblock %}
+
+{% block content %}
+<section class="resume-section">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+        <h1 class="mb-0">{{ post.title }}</h1>
+        <span class="badge bg-primary fs-6">{{ post.category }}</span>
+    </div>
+
+    <p class="text-muted mb-3">
+        Автор: <strong>{{ post.author }}</strong> |
+        Опубліковано: {{ post.posted.strftime('%Y-%m-%d %H:%M') }} |
+        Статус: {% if post.is_active %}<span class="text-success">Активний</span>{% else %}<span class="text-secondary">Чернетка</span>{% endif %}
+    </p>
+
+    <hr>
+    <div class="lead mb-4" style="white-space: pre-line;">{{ post.content }}</div>
+
+    <div class="d-flex flex-wrap gap-2 mt-4">
+        <a href="{{ url_for('posts.list_posts') }}" class="btn btn-secondary">← До списку постів</a>
+        <a href="{{ url_for('posts.update_post', id=post.id) }}" class="btn btn-warning">Edit</a>
+        <a href="{{ url_for('posts.delete_post', id=post.id) }}" class="btn btn-danger">Delete</a>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Усі пости{% endblock %}
+
+{% block css %}
+<link rel="stylesheet" href="{{ url_for('posts.static', filename='css/posts.css') }}">
+{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h1 class="mb-0">Публікації (Блог)</h1>
+    <a href="{{ url_for('posts.create_post') }}" class="btn btn-success">+ Add Post</a>
+</div>
+
+<div class="row">
+    {% for post in posts %}
+    <div class="col-md-4 mb-4">
+        <div class="card post-card h-100 shadow-sm">
+            <img src="{{ url_for('posts.static', filename='img/default.jpg') }}"
+                 class="card-img-top post-card-img" alt="{{ post.title }}">
+            <div class="card-body d-flex flex-column">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <h5 class="card-title mb-0">{{ post.title }}</h5>
+                    <span class="badge bg-primary">{{ post.category }}</span>
+                </div>
+                <p class="card-text flex-grow-1">
+                    {{ post.content[:100] }}{% if post.content|length > 100 %}...{% endif %}
+                </p>
+                <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+                    <small class="text-muted">{{ post.posted.strftime('%Y-%m-%d %H:%M') }}</small>
+                    <a href="{{ url_for('posts.detail_post', id=post.id) }}" class="btn btn-sm btn-outline-primary">Детальніше</a>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-info">Наразі активних публікацій немає. Створіть перший пост!</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}
