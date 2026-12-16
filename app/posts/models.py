@@ -1,5 +1,5 @@
 from datetime import datetime
-from sqlalchemy import String, Text, DateTime, Enum
+from sqlalchemy import String, Text, DateTime, Enum, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
 from app import db
 
@@ -16,6 +16,8 @@ class Post(db.Model):
         default="other",
         nullable=False
     )
+    is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    author: Mapped[str] = mapped_column(String(20), default="Anonymous", nullable=False)
 
     def __repr__(self) -> str:
         return f"<Post(title={self.title})>"
