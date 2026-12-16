@@ -1,1 +1,5 @@
 contacts.log
+.env
+instance/
+*.sqlite
+*.db

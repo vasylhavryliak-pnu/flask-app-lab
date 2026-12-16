@@ -4,7 +4,7 @@ import shutil
 import tempfile
 import unittest
 
-from app import app
+from app import create_app
 from app.products import db as products_db
 from app.products import views as products_views
 
@@ -13,10 +13,8 @@ class ProductBlueprintTestCase(unittest.TestCase):
 
     def setUp(self):
         """Налаштування тестового клієнта та ізольованої тимчасової БД."""
-        app.config["TESTING"] = True
-        app.config["WTF_CSRF_ENABLED"] = False
-        self.client = app.test_client()
-
+        self.app = create_app("testing")
+        self.client = self.app.test_client()
         self.test_dir = tempfile.mkdtemp()
         self.orig_db_path = products_db.DB_PATH
         self.orig_upload_folder = products_views.UPLOAD_FOLDER
