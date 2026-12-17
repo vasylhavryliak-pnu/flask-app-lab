@@ -2,9 +2,12 @@ import os
 from flask import Flask, render_template
 from flask_sqlalchemy import SQLAlchemy
 from flask_migrate import Migrate
+from flask_bcrypt import Bcrypt
+from flask_login import LoginManager
 from sqlalchemy.orm import DeclarativeBase
-from .config import config_by_name
 from sqlalchemy import MetaData
+from .config import config_by_name
+
 
 class Base(DeclarativeBase):
     metadata = MetaData(naming_convention={
@@ -18,6 +21,11 @@ class Base(DeclarativeBase):
 
 db = SQLAlchemy(model_class=Base)
 migrate = Migrate()
+bcrypt = Bcrypt()
+login_manager = LoginManager()
+login_manager.login_view = "users.login"
+login_manager.login_message = "Будь ласка, увійдіть, щоб отримати доступ до цієї сторінки."
+login_manager.login_message_category = "warning"
 
 
 def create_app(config_name=None):
@@ -29,6 +37,8 @@ def create_app(config_name=None):
 
     db.init_app(app)
     migrate.init_app(app, db)
+    bcrypt.init_app(app)
+    login_manager.init_app(app)
 
     from .views import register_views
     register_views(app)
@@ -47,11 +57,8 @@ def create_app(config_name=None):
     app.add_url_rule("/product/<int:product_id>/delete", view_func=product_views.delete_product, methods=["POST"])
 
     from .products import models as product_models
-
     from .posts import post_bp, models
     app.register_blueprint(post_bp)
-
-    from .products import models as product_models
     from .users import models as user_models
 
     @app.errorhandler(404)
