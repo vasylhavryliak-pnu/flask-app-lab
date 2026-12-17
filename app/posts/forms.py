@@ -40,3 +40,8 @@ class PostForm(FlaskForm):
         default=True
     )
     submit = SubmitField("Зберегти пост")
+    author_id = SelectField(
+        "Автор",
+        coerce=int,
+        validators=[DataRequired(message="Оберіть автора.")]
+    )

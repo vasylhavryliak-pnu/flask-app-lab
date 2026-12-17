@@ -48,8 +48,11 @@ def create_app(config_name=None):
 
     from .products import models as product_models
 
-    #from .posts import post_bp, models
-    #app.register_blueprint(post_bp)
+    from .posts import post_bp, models
+    app.register_blueprint(post_bp)
+
+    from .products import models as product_models
+    from .users import models as user_models
 
     @app.errorhandler(404)
     def not_found(e):

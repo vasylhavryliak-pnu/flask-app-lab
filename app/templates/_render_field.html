@@ -5,18 +5,19 @@
     {{ field.label(class="form-check-label") }}
 </div>
 {% else %}
+{% set extra_class = kwargs.pop('class', 'form-control') %}
 <div class="mb-3">
     {{ field.label(class="form-label") }}
 
     {% if field.errors %}
-        {{ field(class="form-control is-invalid", **kwargs) }}
+        {{ field(class=extra_class ~ " is-invalid", **kwargs) }}
         <ul class="list-group mt-1">
             {% for error in field.errors %}
                 <li class="list-group-item list-group-item-danger py-1 px-2 small">{{ error }}</li>
             {% endfor %}
         </ul>
     {% else %}
-        {{ field(class="form-control", **kwargs) }}
+        {{ field(class=extra_class, **kwargs) }}
     {% endif %}
 </div>
 {% endif %}

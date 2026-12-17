@@ -1,6 +1,7 @@
 from datetime import datetime
-from flask import render_template, redirect, url_for, flash, request, session
+from flask import render_template, redirect, url_for, flash, request
 from app import db
+from app.users.models import User
 from . import post_bp
 from .models import Post
 from .forms import PostForm
@@ -20,16 +21,17 @@ def list_posts():
 @post_bp.route("/post/create", methods=["GET", "POST"])
 def create_post():
     form = PostForm()
+    authors = db.session.scalars(db.select(User).order_by(User.id)).all()
+    form.author_id.choices = [(author.id, author.username) for author in authors]
 
     if form.validate_on_submit():
-        current_author = session.get("username") or session.get("user") or "Anonymous"
         new_post = Post(
             title=form.title.data.strip(),
             content=form.content.data.strip(),
             category=form.category.data,
             posted=form.publish_date.data or datetime.utcnow(),
             is_active=form.enabled.data,
-            author=str(current_author)[:20]
+            user_id=form.author_id.data
         )
         db.session.add(new_post)
         db.session.commit()
@@ -52,11 +54,13 @@ def detail_post(id):
 def update_post(id):
     post = db.get_or_404(Post, id)
     form = PostForm(obj=post)
+    authors = db.session.scalars(db.select(User).order_by(User.id)).all()
+    form.author_id.choices = [(author.id, author.username) for author in authors]
 
-    # Ручна ініціалізація полів, імена яких відрізняються у формі та моделі
     if request.method == "GET":
         form.publish_date.data = post.posted
         form.enabled.data = post.is_active
+        form.author_id.data = post.user_id
 
     if form.validate_on_submit():
         post.title = form.title.data.strip()
@@ -64,6 +68,7 @@ def update_post(id):
         post.category = form.category.data
         post.posted = form.publish_date.data
         post.is_active = form.enabled.data
+        post.user_id = form.author_id.data
         db.session.commit()
         flash("Пост успішно оновлено!", "success")
         return redirect(url_for("posts.detail_post", id=post.id))
