@@ -9,6 +9,28 @@ if TYPE_CHECKING:
     from app.users.models import User
 
 
+post_tags = db.Table(
+    "post_tags",
+    db.Column("post_id", db.Integer, ForeignKey("posts.id"), primary_key=True),
+    db.Column("tag_id", db.Integer, ForeignKey("tags.id"), primary_key=True),
+)
+
+
+class Tag(db.Model):
+    __tablename__ = "tags"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    name: Mapped[str] = mapped_column(String(50), unique=True, nullable=False)
+
+    posts: Mapped[list["Post"]] = relationship(
+        secondary=post_tags,
+        back_populates="tags"
+    )
+
+    def __repr__(self) -> str:
+        return f"Tag('{self.name}')"
+
+
 class Post(db.Model):
     __tablename__ = "posts"
 
@@ -25,6 +47,11 @@ class Post(db.Model):
 
     user_id: Mapped[int] = mapped_column(ForeignKey("users.id"), nullable=False)
     user: Mapped["User"] = relationship(back_populates="posts")
+
+    tags: Mapped[list["Tag"]] = relationship(
+        secondary=post_tags,
+        back_populates="posts"
+    )
 
     def __repr__(self) -> str:
         return f"<Post(title={self.title})>"

@@ -1,8 +1,7 @@
 from datetime import datetime
 from flask_wtf import FlaskForm
-from wtforms import StringField, TextAreaField, BooleanField, SelectField, SubmitField, DateTimeLocalField
+from wtforms import StringField, TextAreaField, BooleanField, SelectField, SubmitField, DateTimeLocalField, SelectMultipleField
 from wtforms.validators import DataRequired, Length
-
 
 class PostForm(FlaskForm):
     title = StringField(
@@ -44,4 +43,8 @@ class PostForm(FlaskForm):
         "Автор",
         coerce=int,
         validators=[DataRequired(message="Оберіть автора.")]
+    )
+    tags = SelectMultipleField(
+        "Теги",
+        coerce=int
     )

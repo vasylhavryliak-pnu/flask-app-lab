@@ -19,6 +19,15 @@
         Статус: {% if post.is_active %}<span class="text-success">Активний</span>{% else %}<span class="text-secondary">Чернетка</span>{% endif %}
     </p>
 
+    <div class="post-tags mb-3">
+        <span class="text-muted me-2">Теги:</span>
+        {% for tag in post.tags %}
+            <span class="post-tag">{{ tag.name }}</span>
+        {% else %}
+            <span class="text-muted fst-italic">Без тегів</span>
+        {% endfor %}
+    </div>
+
     <hr>
     <div class="lead mb-4" style="white-space: pre-line;">{{ post.content }}</div>
 
