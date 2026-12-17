@@ -1,4 +1,4 @@
-from sqlalchemy import Integer, String, Float
+from sqlalchemy import Integer, String, Float, Boolean
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from app import db
 
@@ -24,6 +24,7 @@ class Product(db.Model):
     price: Mapped[float] = mapped_column(Float, nullable=False)
     category_id: Mapped[int | None] = mapped_column(db.ForeignKey("categories.id"))
     category: Mapped["Category"] = relationship("Category", back_populates="products")
+    active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     def __repr__(self) -> str:
         return f"<Product {self.name} ${self.price}>"
