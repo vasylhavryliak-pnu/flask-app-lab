@@ -33,3 +33,39 @@
     border: 1px solid #b6d4fe;
     border-radius: 999px;
 }
+
+.post-card-gradient {
+    height: 180px;
+    background: linear-gradient(135deg, #4f46e5 0%, #0ea5e9 55%, #14b8a6 100%);
+    display: flex;
+    align-items: flex-end;
+    padding: 0.9rem 1rem;
+    color: rgba(255, 255, 255, 0.92);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.post-content img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 6px;
+}
+
+.post-content {
+    overflow-wrap: break-word;
+    word-wrap: break-word;
+    white-space: normal;
+    max-width: 100%;
+}
+
+.post-content p,
+.post-content li {
+    overflow-wrap: break-word;
+    white-space: normal;
+}
+
+.post-content pre {
+    white-space: pre-wrap;
+    overflow-x: auto;
+    max-width: 100%;
+}

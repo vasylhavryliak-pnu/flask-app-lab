@@ -8,16 +8,37 @@
 
 {% block content %}
 <section class="resume-section">
+    {% if post.image %}
+        <img src="{{ url_for('static', filename=post.image) }}"
+             alt="{{ post.title }}"
+             class="img-fluid rounded mb-4 w-100"
+             style="max-height: 420px; object-fit: cover;">
+    {% endif %}
+
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
         <h1 class="mb-0">{{ post.title }}</h1>
         <span class="badge bg-primary fs-6">{{ post.category }}</span>
     </div>
 
-    <p class="text-muted mb-3">
-        Автор: <strong>{{ post.user.username }}</strong> |
-        Опубліковано: {{ post.posted.strftime('%Y-%m-%d %H:%M') }} |
-        Статус: {% if post.is_active %}<span class="text-success">Активний</span>{% else %}<span class="text-secondary">Чернетка</span>{% endif %}
-    </p>
+    <div class="d-flex align-items-center gap-2 text-muted mb-3">
+        <img src="{{ url_for('static', filename=post.user.avatar or 'images/default_avatar.jpg') }}"
+             alt="{{ post.user.username }}"
+             class="rounded-circle border object-fit-cover"
+             width="32" height="32">
+        <span>
+            Автор:
+            <a href="{{ url_for('users.public_profile', username=post.user.username) }}" class="fw-semibold text-decoration-none">
+                {{ post.user.username }}
+            </a>
+            | Опубліковано: {{ post.posted.strftime('%Y-%m-%d %H:%M') }}
+            | Статус:
+            {% if post.is_active %}
+                <span class="text-success">Активний</span>
+            {% else %}
+                <span class="text-secondary">Чернетка</span>
+            {% endif %}
+        </span>
+    </div>
 
     <div class="post-tags mb-3">
         <span class="text-muted me-2">Теги:</span>
@@ -29,12 +50,14 @@
     </div>
 
     <hr>
-    <div class="lead mb-4" style="white-space: pre-line;">{{ post.content }}</div>
+    <div class="post-content mb-4">{{ post.content | safe }}</div>
 
     <div class="d-flex flex-wrap gap-2 mt-4">
         <a href="{{ url_for('posts.list_posts') }}" class="btn btn-secondary">← До списку постів</a>
-        <a href="{{ url_for('posts.update_post', id=post.id) }}" class="btn btn-warning">Edit</a>
-        <a href="{{ url_for('posts.delete_post', id=post.id) }}" class="btn btn-danger">Delete</a>
+        {% if current_user.is_authenticated and (current_user.id == post.user_id or current_user.is_admin) %}
+            <a href="{{ url_for('posts.update_post', id=post.id) }}" class="btn btn-warning">Редагувати</a>
+            <a href="{{ url_for('posts.delete_post', id=post.id) }}" class="btn btn-danger">Видалити</a>
+        {% endif %}
     </div>
 </section>
 {% endblock %}

@@ -1,7 +1,9 @@
-from datetime import datetime
+from datetime import datetime, timezone
 from flask_wtf import FlaskForm
+from flask_wtf.file import FileField, FileAllowed
 from wtforms import StringField, TextAreaField, BooleanField, SelectField, SubmitField, DateTimeLocalField, SelectMultipleField
 from wtforms.validators import DataRequired, Length
+
 
 class PostForm(FlaskForm):
     title = StringField(
@@ -13,10 +15,11 @@ class PostForm(FlaskForm):
     )
     content = TextAreaField(
         "Текст публікації",
-        render_kw={"rows": 6},
-        validators=[
-            DataRequired(message="Введіть текст публікації.")
-        ]
+        validators=[DataRequired(message="Введіть текст публікації.")]
+    )
+    image = FileField(
+        "Обкладинка поста (PNG, JPG, WEBP)",
+        validators=[FileAllowed(["png", "jpg", "jpeg", "webp"], "Дозволені лише зображення.")]
     )
     category = SelectField(
         "Категорія",
@@ -31,20 +34,9 @@ class PostForm(FlaskForm):
     publish_date = DateTimeLocalField(
         "Дата та час публікації",
         format="%Y-%m-%dT%H:%M",
-        default=datetime.utcnow,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
         validators=[DataRequired(message="Вкажіть дату та час публікації.")]
     )
-    enabled = BooleanField(
-        "Активний (відображати на сайті)",
-        default=True
-    )
+    tags = SelectMultipleField("Теги", coerce=int)
+    enabled = BooleanField("Активний (відображати на сайті)", default=True)
     submit = SubmitField("Зберегти пост")
-    author_id = SelectField(
-        "Автор",
-        coerce=int,
-        validators=[DataRequired(message="Оберіть автора.")]
-    )
-    tags = SelectMultipleField(
-        "Теги",
-        coerce=int
-    )

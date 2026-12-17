@@ -4,6 +4,7 @@ from flask import current_app
 from flask_mail import Message
 from PIL import Image
 from app import mail
+import nh3
 
 
 def allowed_image(filename: str) -> bool:
@@ -60,3 +61,19 @@ def send_notification_email(to_email: str, subject: str, body: str) -> None:
         mail.send(msg)
     except Exception as exc:
         current_app.logger.error("Не вдалося надіслати лист на %s: %s", to_email, exc)
+
+
+ALLOWED_HTML_TAGS = {
+    "p", "br", "strong", "em", "u", "s", "blockquote",
+    "h1", "h2", "h3", "ol", "ul", "li", "a", "code", "pre"
+}
+
+
+def sanitize_html(html: str) -> str:
+    """Очищує HTML від небезпечних тегів і атрибутів (захист від XSS)."""
+    return nh3.clean(
+        html or "",
+        tags=ALLOWED_HTML_TAGS,
+        attributes={"a": {"href", "target"}},
+        url_schemes={"http", "https", "mailto"}
+    )

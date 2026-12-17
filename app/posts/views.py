@@ -1,33 +1,57 @@
-from datetime import datetime
-from flask import render_template, redirect, url_for, flash, request
-from app import db
-from app.users.models import User
-from . import post_bp
-from .models import Post, Tag
-from .forms import PostForm
+from datetime import datetime, timezone
+from flask import render_template, redirect, url_for, flash, request, abort
+from flask_login import login_required, current_user
 from sqlalchemy.orm import joinedload, selectinload
+from app import db
+from app.utils import save_image, delete_uploaded_image, sanitize_html
+from . import post_bp
+from .models import Post, Tag, post_bookmarks
+from .forms import PostForm
+
+
+def _check_post_owner(post: Post) -> None:
+    if post.user_id != current_user.id and not current_user.is_admin:
+        abort(403)
+
 
 @post_bp.route("/post")
 def list_posts():
+    tab = request.args.get("tab", "all")
+    page = request.args.get("page", 1, type=int)
+
+    if tab in ("following", "saved") and not current_user.is_authenticated:
+        flash("Будь ласка, увійдіть, щоб переглянути цю стрічку.", "warning")
+        return redirect(url_for("users.login"))
+
     stmt = (
         db.select(Post)
         .where(Post.is_active.is_(True))
-        .options(
-            joinedload(Post.user),
-            selectinload(Post.tags)
-        )
-        .order_by(Post.posted.desc())
+        .options(joinedload(Post.user), selectinload(Post.tags))
     )
-    posts = db.session.scalars(stmt).unique().all()
-    return render_template("all_posts.html", posts=posts)
+
+    if tab == "following":
+        followed_ids = [u.id for u in current_user.following] + [current_user.id]
+        stmt = stmt.where(Post.user_id.in_(followed_ids))
+    elif tab == "saved":
+        stmt = stmt.join(post_bookmarks, Post.id == post_bookmarks.c.post_id).where(
+            post_bookmarks.c.user_id == current_user.id
+        )
+
+    stmt = stmt.order_by(Post.posted.desc())
+    pagination = db.paginate(stmt, page=page, per_page=6, error_out=False)
+
+    return render_template(
+        "all_posts.html",
+        posts=pagination.items,
+        pagination=pagination,
+        current_tab=tab
+    )
 
 
 @post_bp.route("/post/create", methods=["GET", "POST"])
+@login_required
 def create_post():
     form = PostForm()
-    authors = db.session.scalars(db.select(User).order_by(User.id)).all()
-    form.author_id.choices = [(author.id, author.username) for author in authors]
-
     all_tags = db.session.scalars(db.select(Tag).order_by(Tag.name)).all()
     form.tags.choices = [(tag.id, tag.name) for tag in all_tags]
 
@@ -37,13 +61,16 @@ def create_post():
             if form.tags.data
             else []
         )
+        image_path = save_image(form.image.data, "posts", max_size=(1200, 800)) if form.image.data else None
+
         new_post = Post(
             title=form.title.data.strip(),
-            content=form.content.data.strip(),
+            content=sanitize_html(form.content.data),
+            image=image_path,
             category=form.category.data,
-            posted=form.publish_date.data or datetime.utcnow(),
+            posted=form.publish_date.data or datetime.now(timezone.utc).replace(tzinfo=None),
             is_active=form.enabled.data,
-            user_id=form.author_id.data,
+            user_id=current_user.id,
             tags=selected_tags
         )
         db.session.add(new_post)
@@ -64,19 +91,18 @@ def detail_post(id):
 
 
 @post_bp.route("/post/<int:id>/update", methods=["GET", "POST"])
+@login_required
 def update_post(id):
     post = db.get_or_404(Post, id)
-    form = PostForm(obj=post)
-    authors = db.session.scalars(db.select(User).order_by(User.id)).all()
-    form.author_id.choices = [(author.id, author.username) for author in authors]
+    _check_post_owner(post)
 
+    form = PostForm(obj=post)
     all_tags = db.session.scalars(db.select(Tag).order_by(Tag.name)).all()
     form.tags.choices = [(tag.id, tag.name) for tag in all_tags]
 
     if request.method == "GET":
         form.publish_date.data = post.posted
         form.enabled.data = post.is_active
-        form.author_id.data = post.user_id
         form.tags.data = [tag.id for tag in post.tags]
 
     if form.validate_on_submit():
@@ -85,12 +111,17 @@ def update_post(id):
             if form.tags.data
             else []
         )
+        if form.image.data:
+            new_image = save_image(form.image.data, "posts", max_size=(1200, 800))
+            if new_image:
+                delete_uploaded_image(post.image)
+                post.image = new_image
+
         post.title = form.title.data.strip()
-        post.content = form.content.data.strip()
+        post.content = sanitize_html(form.content.data)
         post.category = form.category.data
         post.posted = form.publish_date.data
         post.is_active = form.enabled.data
-        post.user_id = form.author_id.data
         post.tags = selected_tags
         db.session.commit()
         flash("Пост успішно оновлено!", "success")
@@ -103,10 +134,13 @@ def update_post(id):
 
 
 @post_bp.route("/post/<int:id>/delete", methods=["GET", "POST"])
+@login_required
 def delete_post(id):
     post = db.get_or_404(Post, id)
+    _check_post_owner(post)
 
     if request.method == "POST":
+        delete_uploaded_image(post.image)
         db.session.delete(post)
         db.session.commit()
         flash(f"Пост «{post.title}» видалено!", "info")

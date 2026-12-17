@@ -3,19 +3,40 @@
 
 {% block title %}{{ page_title }}{% endblock %}
 
+{% block css %}
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
+{% endblock %}
+
 {% block content %}
 <div class="row justify-content-center">
-    <div class="col-md-8 col-lg-7">
+    <div class="col-md-9 col-lg-8">
         <h1 class="mb-4">{{ page_title }}</h1>
 
-        <form method="POST" novalidate>
+        <form method="POST" enctype="multipart/form-data" id="post-form" novalidate>
             {{ form.hidden_tag() }}
 
             {{ render_field(form.title, placeholder="Введіть заголовок публікації") }}
             {{ render_field(form.category, class="form-select") }}
             {{ render_field(form.publish_date) }}
-            {{ render_field(form.content, placeholder="Напишіть текст поста...") }}
-            {{ render_field(form.author_id, class="form-select") }}
+            {{ render_field(form.image) }}
+
+            {% if post is defined and post.image %}
+                <div class="mb-3">
+                    <small class="text-muted d-block mb-1">Поточне зображення:</small>
+                    <img src="{{ url_for('static', filename=post.image) }}" alt="{{ post.title }}"
+                         class="img-thumbnail" style="max-height: 150px;">
+                </div>
+            {% endif %}
+
+            <div class="mb-3">
+                <label class="form-label">{{ form.content.label.text }}</label>
+                <div id="quill-editor" style="min-height: 220px; background: #fff;">{{ (form.content.data or '') | safe }}</div>
+                <textarea name="content" id="content-hidden" class="d-none">{{ form.content.data or '' }}</textarea>
+                {% for error in form.content.errors %}
+                    <div class="text-danger small mt-1">{{ error }}</div>
+                {% endfor %}
+            </div>
+
             {{ render_field(form.tags, class="form-select", size=4) }}
             {{ render_field(form.enabled) }}
 
@@ -26,4 +47,26 @@
         </form>
     </div>
 </div>
+
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
+<script>
+const quill = new Quill("#quill-editor", {
+    theme: "snow",
+    placeholder: "Напишіть текст поста...",
+    modules: {
+        toolbar: [
+            [{ header: [2, 3, false] }],
+            ["bold", "italic", "underline", "strike"],
+            [{ list: "ordered" }, { list: "bullet" }],
+            ["blockquote", "code-block", "link"],
+            ["clean"]
+        ]
+    }
+});
+
+document.getElementById("post-form").addEventListener("submit", function () {
+    const html = quill.getSemanticHTML();
+    document.getElementById("content-hidden").value = (quill.getText().trim().length === 0) ? "" : html;
+});
+</script>
 {% endblock %}
