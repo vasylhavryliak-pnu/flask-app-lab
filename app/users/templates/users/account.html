@@ -10,6 +10,8 @@
         <a href="{{ url_for('users.list_users') }}" class="btn btn-outline-primary">Усі користувачі</a>
         <a href="{{ url_for('users.profile') }}" class="btn btn-outline-secondary">Керування кукі</a>
         <a href="{{ url_for('users.logout') }}" class="btn btn-danger">Вийти</a>
+        <a href="{{ url_for('users.public_profile', username=current_user.username) }}" class="btn btn-primary">Мій публічний профіль</a>
+        <a href="{{ url_for('users.edit_profile') }}" class="btn btn-outline-primary">Редагувати профіль</a>
     </div>
 </div>
 {% endblock %}

@@ -1,9 +1,11 @@
-from flask import request, redirect, url_for, render_template, flash, make_response
+from flask import request, redirect, url_for, render_template, flash, make_response, abort, jsonify
 from flask_login import login_user, logout_user, login_required, current_user
 from app import db
 from . import user_bp
 from .models import User
-from .forms import RegistrationForm, LoginForm
+from .forms import RegistrationForm, LoginForm, EditProfileForm
+from app.posts.models import Post
+from app.utils import save_image, delete_uploaded_image, send_notification_email
 
 
 @user_bp.route("/hi/<string:name>")
@@ -161,3 +163,88 @@ def set_theme(theme):
     theme_name = "темну" if theme == "dark" else "світлу"
     flash(f"Кольорову схему змінено на {theme_name}!", "info")
     return resp
+
+
+@user_bp.route("/<string:username>")
+def public_profile(username):
+    """Публічний профіль користувача (доступний і гостям)."""
+    user = db.session.scalar(db.select(User).where(User.username == username))
+    if not user:
+        abort(404)
+
+    posts = db.session.scalars(
+        db.select(Post)
+        .where(Post.user_id == user.id, Post.is_active.is_(True))
+        .order_by(Post.posted.desc())
+    ).all()
+
+    is_following = current_user.is_authenticated and current_user.is_following(user)
+    return render_template(
+        "public_profile.html",
+        title=f"Профіль {user.username}",
+        profile_user=user,
+        posts=posts,
+        is_following=is_following
+    )
+
+
+@user_bp.route("/profile/edit", methods=["GET", "POST"])
+@login_required
+def edit_profile():
+    """Редагування біо та завантаження аватара."""
+    form = EditProfileForm(obj=current_user)
+    if form.validate_on_submit():
+        current_user.bio = form.bio.data.strip() if form.bio.data else None
+
+        if form.avatar.data:
+            new_avatar = save_image(form.avatar.data, "avatars", max_size=(300, 300))
+            if new_avatar:
+                delete_uploaded_image(current_user.avatar)
+                current_user.avatar = new_avatar
+            else:
+                flash("Некоректний формат зображення.", "danger")
+                return render_template("edit_profile.html", form=form, title="Редагування профілю")
+
+        db.session.commit()
+        flash("Профіль оновлено!", "success")
+        return redirect(url_for("users.public_profile", username=current_user.username))
+
+    return render_template("edit_profile.html", form=form, title="Редагування профілю")
+
+
+@user_bp.route("/<int:user_id>/follow", methods=["POST"])
+@login_required
+def toggle_follow(user_id):
+    """Підписка / відписка від користувача (JSON для AJAX або редирект)."""
+    target = db.session.get(User, user_id)
+    if not target:
+        abort(404)
+    if target.id == current_user.id:
+        flash("Не можна підписатися на самого себе.", "warning")
+        return redirect(url_for("users.public_profile", username=target.username))
+
+    if current_user.is_following(target):
+        current_user.unfollow(target)
+        following = False
+    else:
+        current_user.follow(target)
+        following = True
+        send_notification_email(
+            to_email=target.email,
+            subject="Новий підписник!",
+            body=f"Користувач {current_user.username} підписався на вас."
+        )
+
+    db.session.commit()
+
+    if request.headers.get("X-Requested-With") == "fetch":
+        return jsonify({
+            "following": following,
+            "followers_count": len(target.followers_list)
+        })
+
+    flash(
+        f"Ви підписалися на {target.username}." if following else f"Ви відписалися від {target.username}.",
+        "info"
+    )
+    return redirect(url_for("users.public_profile", username=target.username))

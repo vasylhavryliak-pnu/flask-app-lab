@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}Доступ заборонено{% endblock %}
+
+{% block content %}
+<div class="text-center py-5">
+    <h1 class="display-4 text-danger">403</h1>
+    <p class="lead">У вас немає прав для виконання цієї дії.</p>
+    <a href="{{ url_for('posts.list_posts') }}" class="btn btn-primary">До публікацій</a>
+</div>
+{% endblock %}

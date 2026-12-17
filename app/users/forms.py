@@ -1,9 +1,9 @@
 from flask_wtf import FlaskForm
-from wtforms import StringField, PasswordField, BooleanField, SubmitField
-from wtforms.validators import DataRequired, Email, Length, EqualTo, ValidationError, Regexp
+from wtforms import StringField, PasswordField, BooleanField, SubmitField, TextAreaField
+from wtforms.validators import DataRequired, Email, Length, EqualTo, ValidationError, Regexp, Optional
 from app import db
 from .models import User
-
+from flask_wtf.file import FileField, FileAllowed
 
 class RegistrationForm(FlaskForm):
     username = StringField(
@@ -65,3 +65,14 @@ class LoginForm(FlaskForm):
     )
     remember = BooleanField("Запам'ятати мене")
     submit = SubmitField("Увійти")
+
+class EditProfileForm(FlaskForm):
+    bio = TextAreaField(
+        "Про себе (біо)",
+        validators=[Optional(), Length(max=500, message="Максимум 500 символів.")]
+    )
+    avatar = FileField(
+        "Аватар (PNG, JPG, WEBP)",
+        validators=[FileAllowed(["png", "jpg", "jpeg", "webp"], "Дозволені лише зображення.")]
+    )
+    submit = SubmitField("Зберегти зміни")
