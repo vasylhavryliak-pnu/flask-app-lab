@@ -5,16 +5,20 @@ from app.users.models import User
 from . import post_bp
 from .models import Post, Tag
 from .forms import PostForm
-
+from sqlalchemy.orm import joinedload, selectinload
 
 @post_bp.route("/post")
 def list_posts():
     stmt = (
         db.select(Post)
         .where(Post.is_active.is_(True))
+        .options(
+            joinedload(Post.user),
+            selectinload(Post.tags)
+        )
         .order_by(Post.posted.desc())
     )
-    posts = db.session.scalars(stmt).all()
+    posts = db.session.scalars(stmt).unique().all()
     return render_template("all_posts.html", posts=posts)
 
 

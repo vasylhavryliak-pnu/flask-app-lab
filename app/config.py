@@ -13,6 +13,7 @@ class Config:
 class DevelopmentConfig(Config):
     """Конфігурація для розробки (використовується за замовчуванням)."""
     DEBUG = True
+    #SQLALCHEMY_ECHO = True
     SQLALCHEMY_DATABASE_URI = os.environ.get("DATABASE_URL", "sqlite:///data.sqlite")
 
 
