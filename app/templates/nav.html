@@ -16,6 +16,9 @@
         <a class="nav-link" href="{{ url_for('users.login') }}">Вхід</a>
         <a class="nav-link" href="{{ url_for('users.register') }}">Реєстрація</a>
       {% endif %}
+      {% if current_user.is_authenticated and current_user.is_admin %}
+        <a class="nav-link text-warning" href="/admin">Адмінка</a>
+      {% endif %}
     </div>
   </div>
 </nav>

@@ -70,6 +70,9 @@ def create_app(config_name=None):
     app.register_blueprint(post_bp)
     from .users import models as user_models
 
+    from .admin import init_admin
+    init_admin(app, db)
+
     @app.errorhandler(403)
     def forbidden(e):
         return render_template("403.html"), 403
