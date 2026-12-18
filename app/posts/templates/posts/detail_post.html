@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_render_field.html" import render_field %}
 
 {% block title %}{{ post.title }}{% endblock %}
 
@@ -43,7 +44,7 @@
     <div class="post-tags mb-3">
         <span class="text-muted me-2">Теги:</span>
         {% for tag in post.tags %}
-            <span class="post-tag">{{ tag.name }}</span>
+            <a href="{{ url_for('posts.search', q=tag.name) }}" class="post-tag text-decoration-none">{{ tag.name }}</a>
         {% else %}
             <span class="text-muted fst-italic">Без тегів</span>
         {% endfor %}
@@ -52,12 +53,111 @@
     <hr>
     <div class="post-content mb-4">{{ post.content | safe }}</div>
 
-    <div class="d-flex flex-wrap gap-2 mt-4">
-        <a href="{{ url_for('posts.list_posts') }}" class="btn btn-secondary">← До списку постів</a>
-        {% if current_user.is_authenticated and (current_user.id == post.user_id or current_user.is_admin) %}
-            <a href="{{ url_for('posts.update_post', id=post.id) }}" class="btn btn-warning">Редагувати</a>
-            <a href="{{ url_for('posts.delete_post', id=post.id) }}" class="btn btn-danger">Видалити</a>
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
+        {% if current_user.is_authenticated %}
+            {% set is_liked = current_user in post.liked_by %}
+            {% set is_saved = current_user in post.bookmarked_by %}
+            <button type="button"
+                    id="like-btn"
+                    data-url="{{ url_for('posts.toggle_like', id=post.id) }}"
+                    class="btn {{ 'btn-danger' if is_liked else 'btn-outline-danger' }}">
+                ❤️ <span id="likes-count">{{ post.liked_by|length }}</span>
+            </button>
+            <button type="button"
+                    id="bookmark-btn"
+                    data-url="{{ url_for('posts.toggle_bookmark', id=post.id) }}"
+                    class="btn {{ 'btn-warning' if is_saved else 'btn-outline-warning' }}">
+                {{ '★ Збережено' if is_saved else '☆ Зберегти' }}
+            </button>
+        {% else %}
+            <a href="{{ url_for('users.login') }}" class="btn btn-outline-danger">
+                ❤️ {{ post.liked_by|length }}
+            </a>
+            <a href="{{ url_for('users.login') }}" class="btn btn-outline-warning">
+                ☆ Зберегти
+            </a>
         {% endif %}
+
+        <div class="ms-auto d-flex flex-wrap gap-2">
+            <a href="{{ url_for('posts.list_posts') }}" class="btn btn-secondary">← До списку</a>
+            {% if current_user.is_authenticated and (current_user.id == post.user_id or current_user.is_admin) %}
+                <a href="{{ url_for('posts.update_post', id=post.id) }}" class="btn btn-warning">Редагувати</a>
+                <a href="{{ url_for('posts.delete_post', id=post.id) }}" class="btn btn-danger">Видалити</a>
+            {% endif %}
+        </div>
+    </div>
+
+    <hr>
+
+    <div class="mt-4">
+        <h4 class="mb-3">Коментарі ({{ post.comments|length }})</h4>
+
+        {% if current_user.is_authenticated %}
+            <form method="POST" action="{{ url_for('posts.add_comment', id=post.id) }}" class="mb-4">
+                {{ comment_form.hidden_tag() }}
+                {{ render_field(comment_form.content, placeholder="Напишіть коментар...") }}
+                {{ comment_form.submit(class="btn btn-primary btn-sm") }}
+            </form>
+        {% else %}
+            <div class="alert alert-light border mb-4">
+                <a href="{{ url_for('users.login') }}">Увійдіть</a>, щоб залишити коментар.
+            </div>
+        {% endif %}
+
+        {% for comment in post.comments %}
+            <div class="card mb-2 shadow-sm">
+                <div class="card-body py-2 px-3">
+                    <div class="d-flex justify-content-between align-items-center mb-1">
+                        <div class="d-flex align-items-center gap-2">
+                            <img src="{{ url_for('static', filename=comment.user.avatar or 'images/default_avatar.jpg') }}"
+                                 alt="{{ comment.user.username }}"
+                                 class="rounded-circle border object-fit-cover"
+                                 width="24" height="24">
+                            <a href="{{ url_for('users.public_profile', username=comment.user.username) }}"
+                               class="fw-semibold text-decoration-none">
+                                {{ comment.user.username }}
+                            </a>
+                            <small class="text-muted">{{ comment.created_at.strftime('%Y-%m-%d %H:%M') }}</small>
+                        </div>
+
+                        {% if current_user.is_authenticated and (current_user.id == comment.user_id or current_user.is_admin) %}
+                            <div class="d-flex gap-2">
+                                <a href="{{ url_for('posts.edit_comment', comment_id=comment.id) }}"
+                                   class="btn btn-sm btn-outline-secondary py-0">Ред.</a>
+                                <form method="POST"
+                                      action="{{ url_for('posts.delete_comment', comment_id=comment.id) }}"
+                                      onsubmit="return confirm('Видалити коментар?');">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger py-0">Вид.</button>
+                                </form>
+                            </div>
+                        {% endif %}
+                    </div>
+                    <p class="mb-0" style="white-space: pre-line;">{{ comment.content }}</p>
+                </div>
+            </div>
+        {% else %}
+            <p class="text-muted fst-italic">Коментарів ще немає. Будьте першим!</p>
+        {% endfor %}
     </div>
 </section>
+
+{% if current_user.is_authenticated %}
+<script>
+document.getElementById("like-btn")?.addEventListener("click", async function () {
+    const resp = await fetch(this.dataset.url, { method: "POST" });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    document.getElementById("likes-count").textContent = data.likes_count;
+    this.className = data.liked ? "btn btn-danger" : "btn btn-outline-danger";
+});
+
+document.getElementById("bookmark-btn")?.addEventListener("click", async function () {
+    const resp = await fetch(this.dataset.url, { method: "POST" });
+    if (!resp.ok) return;
+    const data = await resp.json();
+    this.textContent = data.bookmarked ? "★ Збережено" : "☆ Зберегти";
+    this.className = data.bookmarked ? "btn btn-warning" : "btn btn-outline-warning";
+});
+</script>
+{% endif %}
 {% endblock %}

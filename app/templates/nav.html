@@ -7,6 +7,7 @@
       <a class="nav-link" href="{{ url_for('contacts') }}">Контакти</a>
       <a class="nav-link" href="{{ url_for('products.list_products') }}">Товари</a>
       <a class="nav-link" href="{{ url_for('posts.list_posts') }}">Пости</a>
+      <a class="nav-link" href="{{ url_for('posts.search') }}">Пошук</a>
       {% if current_user.is_authenticated %}
         <a class="nav-link" href="{{ url_for('users.list_users') }}">Користувачі</a>
         <a class="nav-link" href="{{ url_for('users.account') }}">Профіль</a>

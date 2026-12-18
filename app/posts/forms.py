@@ -40,3 +40,15 @@ class PostForm(FlaskForm):
     tags = SelectMultipleField("Теги", coerce=int)
     enabled = BooleanField("Активний (відображати на сайті)", default=True)
     submit = SubmitField("Зберегти пост")
+
+    
+class CommentForm(FlaskForm):
+    content = TextAreaField(
+        "Коментар",
+        render_kw={"rows": 3},
+        validators=[
+            DataRequired(message="Введіть текст коментаря."),
+            Length(min=2, max=1000, message="Довжина коментаря має бути від 2 до 1000 символів.")
+        ]
+    )
+    submit = SubmitField("Надіслати")

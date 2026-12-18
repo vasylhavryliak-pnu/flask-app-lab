@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% from "_render_field.html" import render_field %}
+
+{% block title %}Редагування коментаря{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-7">
+        <h2 class="mb-3">Редагування коментаря</h2>
+        <form method="POST" novalidate>
+            {{ form.hidden_tag() }}
+            {{ render_field(form.content) }}
+            <div class="d-flex gap-2 mt-3">
+                {{ form.submit(class="btn btn-primary", value="Зберегти") }}
+                <a href="{{ url_for('posts.detail_post', id=comment.post_id) }}" class="btn btn-outline-secondary">Скасувати</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
